@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ aluno|default_if_none:"Novo Aluno" }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-4">
+        {% if aluno %}Editar Aluno{% else %}Novo Aluno{% endif %}
+    </h2>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label for="nome" class="form-label">Nome</label>
+            <input type="text" name="nome" id="nome" class="form-control"
+                   value="{{ aluno.nome|default_if_none:'' }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="email" class="form-label">E-mail</label>
+            <input type="email" name="email" id="email" class="form-control"
+                   value="{{ aluno.email|default_if_none:'' }}" required>
+        </div>
+
+        <div class="mb-3">
+            <label for="matricula" class="form-label">Matrícula</label>
+            <input type="text" name="matricula" id="matricula" class="form-control"
+                   value="{{ aluno.matricula|default_if_none:'' }}">
+        </div>
+
+        <div class="mb-3">
+            <label for="produto_favorito" class="form-label">Produto Favorito</label>
+            <input type="text" name="produto_favorito" id="produto_favorito" class="form-control"
+                   value="{{ aluno.produto_favorito|default_if_none:'' }}">
+        </div>
+
+        <button type="submit" class="btn btn-success">
+            {% if aluno %}Salvar Alterações{% else %}Cadastrar{% endif %}
+        </button>
+        <a href="{% url 'lista_alunos' %}" class="btn btn-secondary">Cancelar</a>
+    </form>
+</div>
+{% endblock %}

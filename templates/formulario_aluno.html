@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4">Cadastrar Novo Aluno</h2>
+
+    <form method="POST" action="{% url 'cadastrar_aluno' %}">
+        {% csrf_token %}
+        
+        <div class="form-group mb-3">
+            <label for="nome">Nome:</label>
+            <input type="text" class="form-control" id="nome" name="nome" required>
+        </div>
+
+        <div class="form-group mb-3">
+            <label for="matricula">Matrícula:</label>
+            <input type="number" class="form-control" id="matricula" name="matricula" required>
+        </div>
+
+        <div class="form-group mb-3">
+            <label for="email">E-mail:</label>
+            <input type="text" class="form-control" id="email" name="email" required>
+        </div>
+
+        <button type="submit" class="btn btn-success">Salvar</button>
+        <a href="{% url 'lista_alunos' %}" class="btn btn-secondary">Voltar</a>
+    </form>
+</div>
+{% endblock %}

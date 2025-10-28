@@ -1,34 +1,45 @@
-from django.shortcuts import render, redirect
-from django.views.decorators.http import require_http_methods
-from alunos.models import Aluno
+from django.shortcuts import render, redirect, get_object_or_404
+from .models import Aluno
+from .forms import AlunoForm
 
 def lista_alunos(request):
-    filtro = request.GET.get('q', '').strip()
-    alunos = Aluno.objects.order_by('id')
-    if filtro:
-        alunos = alunos.filter(nome__icontains=filtro)
+    q = request.GET.get("q")
+    if q:
+        alunos = Aluno.objects.filter(nome__icontains=q)
+    else:
+        alunos = Aluno.objects.all().order_by("-id")
 
-    contexto = {
-        'alunos': alunos,
-        'q': filtro,
-    }
-    return render(request, 'lista_alunos.html', contexto)
+    return render(request, "lista_alunos.html", {"alunos": alunos, "q": q})
 
-def formulario_aluno(request):
-    return render(request, 'formulario_aluno.html')
+# 🔹 Novo aluno
+def novo_aluno(request):
+    if request.method == 'POST':
+        form = AlunoForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect('lista_alunos')
+    else:
+        form = AlunoForm()
+    return render(request, 'alunos/novo_aluno.html', {'form': form})
 
-@require_http_methods(["POST"])
-def cadastrar_aluno(request):
-    nome = request.POST.get('nome')
-    idade = request.POST.get('idade')
-    email = request.POST.get('email')
+# 🔹 Editar aluno
+def editar_aluno(request, id):
+    aluno = get_object_or_404(Aluno, id=id)
 
-    if nome and idade and email:
-        Aluno.objects.create(
-            nome=nome,
-            idade=idade,
-            email=email
-        )
-        return redirect('lista_alunos')
+    if request.method == "POST":
+        aluno.nome = request.POST.get("nome")
+        aluno.email = request.POST.get("email")
+        aluno.produto_favorito = request.POST.get("produto_favorito")
+        aluno.save()
+        return redirect("lista_alunos")
 
-    return redirect('novo_aluno')
+    return render(request, "form_aluno.html", {"aluno": aluno})
+
+def excluir_aluno(request, id):
+    aluno = get_object_or_404(Aluno, id=id)
+
+    if request.method == "POST":
+        aluno.delete()
+        return redirect("lista_alunos")
+
+    return render(request, "confirmar_exclusao.html", {"aluno": aluno})
